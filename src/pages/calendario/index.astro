@@ -1,6 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro'
-import { getCalendar, groupByDate, formatFecha, isPast, isNow } from '@/lib/calendar'
+import { getCalendar, groupByDate, formatFecha } from '@/lib/calendar'
 
 const slots    = await getCalendar()
 const byDate   = groupByDate(slots)
@@ -15,6 +15,8 @@ const dates    = Object.keys(byDate)
       Calendario
     </h1>
 
+    <p id="cal-tz-note" class="hidden text-xs text-white/50 -mt-5 sm:-mt-7 mb-8 sm:mb-10"></p>
+
     {dates.length === 0 ? (
 
       <div class="flex flex-col items-center justify-center py-20 sm:py-24 text-center">
@@ -26,64 +28,60 @@ const dates    = Object.keys(byDate)
 
     ) : (
 
-      <div class="flex flex-col gap-8 sm:gap-12">
+      <div id="cal-days" class="flex flex-col gap-8 sm:gap-12">
         {dates.map(fecha => (
-          <div>
+          <div data-day>
 
-            <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-white/40 mb-3 sm:mb-4 capitalize">
+            <p data-day-label class="text-xs sm:text-sm font-bold uppercase tracking-widest text-white/40 mb-3 sm:mb-4 capitalize">
               {formatFecha(fecha)}
             </p>
 
-            <div class="flex flex-col gap-2 sm:gap-3">
-              {byDate[fecha].map(slot => {
-                const live = isNow(slot.fecha, slot.inicio, slot.fin)
-                const past = isPast(slot.fecha, slot.fin)
+            <div data-day-slots class="flex flex-col gap-2 sm:gap-3">
+              {byDate[fecha].map(slot => (
+                <div
+                  data-slot
+                  data-start={slot.startMs}
+                  data-end={slot.endMs}
+                  data-state="upcoming"
+                  class="group flex items-center gap-3 sm:gap-5 px-4 sm:px-6 py-3.5 sm:py-5 rounded-xl sm:rounded-2xl border transition-colors
+                         bg-white/5 border-white/10
+                         data-[state=live]:bg-white/10 data-[state=live]:border-white/30
+                         data-[state=past]:bg-white/[0.03] data-[state=past]:border-white/5 data-[state=past]:opacity-50"
+                >
 
-                return (
-                  <div class:list={[
-                    'flex items-center gap-3 sm:gap-5 px-4 sm:px-6 py-3.5 sm:py-5 rounded-xl sm:rounded-2xl border transition-colors',
-                    live ? 'bg-white/10 border-white/30' :
-                    past ? 'bg-white/[0.03] border-white/5 opacity-50' :
-                           'bg-white/5 border-white/10'
-                  ]}>
-
-                    <div class="flex-shrink-0 text-center w-16 sm:w-24">
-                      <p class:list={['text-sm sm:text-lg font-bold', live ? 'text-white' : 'text-white/60']}>
-                        {slot.inicio}
-                      </p>
-                      <p class="text-xs sm:text-sm text-white/30">{slot.fin}</p>
-                    </div>
-
-                    <div class:list={['w-px h-8 sm:h-10 flex-shrink-0', live ? 'bg-white/30' : 'bg-white/10']} />
-
-                    <div class="flex-1 min-w-0">
-                      <p class:list={[
-                        'text-sm sm:text-base font-semibold truncate',
-                        live ? 'text-white' : past ? 'text-white/40' : 'text-white/80'
-                      ]}>
-                        {slot.programa}
-                        {slot.residente && slot.residente !== 'Varios' && (
-                          <span class="font-normal"> w/ {slot.residente}</span>
-                        )}
-                      </p>
-                      {slot.notas && (
-                        <p class="text-xs sm:text-sm text-white/30 mt-0.5 sm:mt-1 truncate">{slot.notas}</p>
-                      )}
-                    </div>
-
-                    {live && (
-                      <span class="flex-shrink-0 inline-flex items-center gap-1.5 sm:gap-2
-                                   text-[10px] sm:text-xs font-bold uppercase tracking-wider
-                                   text-white bg-white/15 border border-white/30
-                                   px-2 sm:px-3 py-1 sm:py-1.5 rounded-full">
-                        <span class="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-white animate-pulse" />
-                        En vivo
-                      </span>
-                    )}
-
+                  <div class="flex-shrink-0 text-center w-16 sm:w-24">
+                    <p data-time-start class="text-sm sm:text-lg font-bold text-white/60 group-data-[state=live]:text-white">
+                      {slot.inicio}
+                    </p>
+                    <p data-time-end class="text-xs sm:text-sm text-white/30">{slot.fin}</p>
                   </div>
-                )
-              })}
+
+                  <div class="w-px h-8 sm:h-10 flex-shrink-0 bg-white/10 group-data-[state=live]:bg-white/30" />
+
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm sm:text-base font-semibold truncate text-white/80
+                              group-data-[state=live]:text-white group-data-[state=past]:text-white/40">
+                      {slot.programa}
+                      {slot.residente && slot.residente !== 'Varios' && (
+                        <span class="font-normal"> w/ {slot.residente}</span>
+                      )}
+                    </p>
+                    {slot.notas && (
+                      <p class="text-xs sm:text-sm text-white/30 mt-0.5 sm:mt-1 truncate">{slot.notas}</p>
+                    )}
+                    <p data-station-time class="hidden text-[10px] sm:text-xs text-white/40 mt-0.5 sm:mt-1"></p>
+                  </div>
+
+                  <span class="hidden group-data-[state=live]:inline-flex flex-shrink-0 items-center gap-1.5 sm:gap-2
+                               text-[10px] sm:text-xs font-bold uppercase tracking-wider
+                               text-white bg-white/15 border border-white/30
+                               px-2 sm:px-3 py-1 sm:py-1.5 rounded-full">
+                    <span class="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-white animate-pulse" />
+                    En vivo
+                  </span>
+
+                </div>
+              ))}
             </div>
 
           </div>
@@ -95,3 +93,84 @@ const dates    = Object.keys(byDate)
   </section>
 
 </Base>
+
+<script>
+  import { STATION_TZ, formatTime } from '@/lib/calendarTime'
+
+  // La página se genera con horas de Barcelona; aquí se pasan a la zona del visitante.
+  function localize() {
+    const root = document.getElementById('cal-days')
+    if (!root || root.dataset.localized) return
+    root.dataset.localized = 'true'
+
+    const dayKey = (ms: number, timeZone?: string) =>
+      new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms)
+    const dayLabel = (ms: number) =>
+      new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).format(ms)
+    const stationWeekday = (ms: number) =>
+      new Intl.DateTimeFormat('es-ES', { timeZone: STATION_TZ, weekday: 'short', day: 'numeric' }).format(ms)
+
+    const cards    = [...root.querySelectorAll<HTMLElement>('[data-slot]')]
+    const template = root.querySelector<HTMLElement>('[data-day]')!
+    const days     = new Map<string, HTMLElement>()
+    let differs    = false
+
+    for (const card of cards) {
+      const start = Number(card.dataset.start)
+      const end   = Number(card.dataset.end)
+
+      card.querySelector('[data-time-start]')!.textContent = formatTime(start)
+      card.querySelector('[data-time-end]')!.textContent   = formatTime(end)
+
+      const otherDay  = dayKey(start) !== dayKey(start, STATION_TZ)
+      const otherTime = formatTime(start) !== formatTime(start, STATION_TZ)
+      if (otherDay || otherTime) {
+        differs = true
+        const note = card.querySelector<HTMLElement>('[data-station-time]')!
+        note.textContent = `Barcelona: ${otherDay ? `${stationWeekday(start)} · ` : ''}` +
+          `${formatTime(start, STATION_TZ)}–${formatTime(end, STATION_TZ)}`
+        note.classList.remove('hidden')
+      }
+
+      // Reagrupa por la fecha local: de madrugada puede caer en otro día
+      const key = dayKey(start)
+      let day = days.get(key)
+      if (!day) {
+        day = template.cloneNode(true) as HTMLElement
+        day.querySelector('[data-day-label]')!.textContent = dayLabel(start)
+        day.querySelector('[data-day-slots]')!.replaceChildren()
+        days.set(key, day)
+      }
+      day.querySelector('[data-day-slots]')!.appendChild(card)
+    }
+
+    root.replaceChildren(...days.values())
+
+    const tzNote = document.getElementById('cal-tz-note')
+    if (differs && tzNote) {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, ' ')
+      tzNote.textContent = `Horarios en tu zona horaria (${zone})`
+      tzNote.classList.remove('hidden')
+    }
+  }
+
+  // Marca qué está en vivo y qué ya pasó
+  function updateStates() {
+    const now = Date.now()
+    document.querySelectorAll<HTMLElement>('#cal-days [data-slot]').forEach(card => {
+      card.dataset.state =
+        now >= Number(card.dataset.end)   ? 'past' :
+        now >= Number(card.dataset.start) ? 'live' : 'upcoming'
+    })
+  }
+
+  function refresh() {
+    localize()
+    updateStates()
+  }
+
+  // Los módulos solo se ejecutan una vez: astro:page-load cubre cada visita
+  document.addEventListener('astro:page-load', refresh)
+  document.addEventListener('visibilitychange', updateStates)
+  setInterval(updateStates, 15_000)
+</script>

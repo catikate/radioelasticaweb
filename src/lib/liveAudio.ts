@@ -1,5 +1,6 @@
 import type Hls from 'hls.js'
 import { $liveOnAir, $liveStatus } from './store'
+import type { TimedShow } from './calendarTime'
 
 let _audio: HTMLAudioElement | null = null
 let _hls:   Hls | null = null
@@ -23,12 +24,7 @@ function getAudio(): HTMLAudioElement | null {
   return el
 }
 
-export interface CurrentShow {
-  programa:  string
-  residente: string
-}
-
-export function startLivePolling(onStatus: (live: boolean, proxyUrl?: string, currentShow?: CurrentShow | null) => void) {
+export function startLivePolling(onStatus: (live: boolean, proxyUrl?: string, shows?: TimedShow[]) => void) {
   getAudio()
   if (_pollId) return
 
@@ -38,7 +34,7 @@ export function startLivePolling(onStatus: (live: boolean, proxyUrl?: string, cu
       const res  = await fetch('/api/live-url')
       const data = await res.json()
       $liveOnAir.set(data.isLive === true)
-      onStatus(data.isLive === true, data.proxyUrl, data.currentShow ?? null)
+      onStatus(data.isLive === true, data.proxyUrl, data.shows ?? [])
     } catch {
       $liveOnAir.set(false)
       onStatus(false)

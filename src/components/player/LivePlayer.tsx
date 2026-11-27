@@ -1,28 +1,43 @@
 import { useState, useEffect, useRef } from 'react'
 import { useStore } from '@nanostores/react'
 import { startLivePolling, toggleLive } from '@/lib/liveAudio'
-import type { CurrentShow } from '@/lib/liveAudio'
+import { findCurrentShow } from '@/lib/calendarTime'
+import type { TimedShow } from '@/lib/calendarTime'
 import { $liveStatus } from '@/lib/store'
 
 const LIVE_H = '72px'
 
 export default function LivePlayer() {
   const [isLive, setIsLive]           = useState(false)
-  const [currentShow, setCurrentShow] = useState<CurrentShow | null>(null)
+  const [shows, setShows]             = useState<TimedShow[]>([])
+  const [now, setNow]                 = useState(() => Date.now())
   const proxyUrl                      = useRef<string | null>(null)
   const liveStatus                    = useStore($liveStatus)
+  const currentShow                   = findCurrentShow(shows, now)
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('live') === '1') {
       setIsLive(true)
-      setCurrentShow({ programa: 'Test Show', residente: 'DJ Test' })
+      setShows([{ programa: 'Test Show', residente: 'DJ Test', startMs: 0, endMs: Infinity }])
       return
     }
-    startLivePolling((live, url, show) => {
+    startLivePolling((live, url, nextShows) => {
       setIsLive(live)
       proxyUrl.current = url ?? null
-      setCurrentShow(show ?? null)
+      setShows(nextShows ?? [])
+      setNow(Date.now())
     })
+  }, [])
+
+  useEffect(() => {
+    // Revisa cada 15 s (y al volver a la pestaña) qué programa toca ahora
+    const tick = () => setNow(Date.now())
+    const id = setInterval(tick, 15_000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', tick)
+    }
   }, [])
 
   useEffect(() => {

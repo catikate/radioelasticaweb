@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
 import { MIXCLOUD_USER } from '@/lib/constants'
-import { getCalendar, isNow } from '@/lib/calendar'
+import { getCalendar } from '@/lib/calendar'
 
 export const prerender = false
 
@@ -35,13 +35,15 @@ export const GET: APIRoute = async () => {
     // El worker espera host+path sin esquema (ver ALLOWED en radioelastica-proxy).
     const proxyUrl = `https://radioelastica-proxy.catalinaviscoitaliano.workers.dev/${hlsUrl.replace(/^https:\/\//, '')}`
 
+    // Se envían los programas que aún no han terminado (próximas 48 h) y el navegador
+    // elige cuál está sonando: el nombre cambia a su hora sin más llamadas a la función.
+    const now   = Date.now()
     const slots = await getCalendar().catch(() => [])
-    const current = slots.find(s => isNow(s.fecha, s.inicio, s.fin))
-    const currentShow = current
-      ? { programa: current.programa, residente: current.residente }
-      : null
+    const shows = slots
+      .filter(s => s.endMs > now && s.startMs < now + 48 * 60 * 60_000)
+      .map(({ programa, residente, startMs, endMs }) => ({ programa, residente, startMs, endMs }))
 
-    return Response.json({ isLive: true, proxyUrl, currentShow }, {
+    return Response.json({ isLive: true, proxyUrl, shows }, {
       headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=60' },
     })
   } catch {
