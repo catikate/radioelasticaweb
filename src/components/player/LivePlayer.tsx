@@ -14,6 +14,8 @@ export default function LivePlayer() {
   const proxyUrl                      = useRef<string | null>(null)
   const liveStatus                    = useStore($liveStatus)
   const currentShow                   = findCurrentShow(shows, now)
+  // "Varios" no es un nombre: igual que en el calendario, no se muestra
+  const hosts = currentShow?.residente !== 'Varios' ? currentShow?.residente : undefined
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('live') === '1') {
@@ -68,10 +70,16 @@ export default function LivePlayer() {
     >
       <div className="flex-1 min-w-0 text-left px-4 flex items-center gap-3">
         <span className="w-4 h-4 rounded-full bg-red-500 animate-pulse flex-shrink-0" />
-        <span className="uppercase tracking-wider font-bold text-re-player text-base">AHORA EN VIVO</span>
-        {currentShow?.programa && (
-          <span className="text-sm font-bold text-re-player/70 truncate">— {currentShow.programa}</span>
-        )}
+        {/* Tres líneas para que los hosts se vean aunque el título se corte en móvil */}
+        <span className="min-w-0 flex flex-col">
+          <span className="uppercase tracking-wider font-bold text-re-player text-sm sm:text-base leading-5 truncate">AHORA EN VIVO</span>
+          {currentShow?.programa && (
+            <span className="text-xs sm:text-sm leading-4 sm:leading-5 font-bold text-re-player/70 truncate">{currentShow.programa}</span>
+          )}
+          {hosts && (
+            <span className="text-xs sm:text-sm leading-4 text-re-player/70 truncate">w/ {hosts}</span>
+          )}
+        </span>
       </div>
       <div className="flex-shrink-0 px-5">
         {liveStatus === 'loading'
