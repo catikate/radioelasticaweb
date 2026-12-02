@@ -22,7 +22,7 @@ Independent online radio from Barcelona. Site: https://radioelastica.com
 ## Time zones (critical)
 - The station's zone is `Europe/Madrid` (`STATION_TZ` in `src/lib/calendarTime.ts`). Times in the Google Sheet are Barcelona wall-clock times.
 - Always convert them to absolute instants with `stationTimeToMs` and format them with `Intl` in the visitor's zone. Never compare local `Date` getters (`getDay`, `getHours`) with Barcelona constants.
-- Never format dates for visitors at build time: the build runs in UTC.
+- Never format schedule times for visitors at build time: the build runs in UTC.
 - Do not use `navigator.geolocation` or IP lookups. The browser time zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`) is enough.
 - Spec and acceptance criteria: `docs/spec-horario-local.md`.
 
@@ -37,3 +37,4 @@ Independent online radio from Barcelona. Site: https://radioelastica.com
 ## Known loose ends
 - `src/components/home/OnAirStrip.tsx` and `src/lib/schedule.ts` (with `EMISSION` in `constants.ts`) are not imported anywhere now. Live detection comes from `/api/live-url` plus the calendar. Check again before deleting.
 - The README still mentions `PlayerBar` and `OnAirStrip`. Update it when you touch those files.
+- `formatDate` in `src/lib/mixcloud.ts` formats episode dates at build time (server zone is UTC), so a date near midnight can show a day off. Not covered by the spec.
