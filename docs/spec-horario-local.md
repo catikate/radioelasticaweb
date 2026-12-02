@@ -19,10 +19,10 @@ La emisora trabaja en hora de Barcelona (`Europe/Madrid`). Una persona en Argent
 | 2 | Si la hora o el día difieren de Barcelona, cada tarjeta muestra "Barcelona: HH:MM–HH:MM" (con el día si cambia) | Implementado |
 | 3 | Los programas se reagrupan por el día local: uno que empieza a las 00:30 en Madrid aparece el día anterior en América | Implementado |
 | 4 | Aviso "Horarios en tu zona horaria (zona)" solo cuando la zona del visitante difiere | Implementado |
-| 5 | Estado en vivo, pasado o próximo calculado con instantes absolutos, actualizado cada 15 s y al volver a la pestaña | Implementado |
+| 5 | Estado en vivo, pasado o próximo calculado con instantes absolutos, actualizado cada 15 s y al volver a la pestaña | Implementado en la página, sin pruebas (lógica inline) |
 | 6 | La conversión Barcelona → instante respeta los cambios de horario de verano e invierno | Implementado, sin pruebas |
 | 7 | Filas con o sin columna "fin", celdas CSV con comillas y programas que terminan después de medianoche | Implementado, sin pruebas |
-| 8 | El reproductor en vivo elige el programa actual en el navegador a partir de la lista que da `/api/live-url` (próximas 48 h) | Implementado, sin pruebas |
+| 8 | El reproductor en vivo elige el programa actual en el navegador a partir de la lista que da `/api/live-url` (próximas 48 h) | Implementado; filtro de 48 h con pruebas (`upcomingShows`), selección con `findCurrentShow` con pruebas; el cableado React sin pruebas |
 | 9 | Sin JavaScript, la página muestra las horas de Barcelona | Implementado |
 
 ## Casos de prueba (valores esperados)
@@ -42,7 +42,7 @@ Hora de Barcelona → instante UTC → hora local:
 Otros casos:
 - Una fila sin "fin" termina cuando empieza la siguiente del mismo día, o 61 minutos después si es la última.
 - Un programa 23:00 → 01:00 termina al día siguiente.
-- Filas consecutivas del mismo programa y residente se unen en un solo bloque.
+- Filas del mismo programa y residente, del mismo día, donde una termina justo cuando empieza la siguiente, se unen en un solo bloque.
 - Una celda con comas y comillas dobles se lee entera.
 - `findCurrentShow` devuelve el programa cuando `now` está entre `startMs` (incluido) y `endMs` (excluido), y `null` fuera.
 
