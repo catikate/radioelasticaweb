@@ -9,8 +9,8 @@ Independent online radio from Barcelona. Site: https://radioelastica.com
 - Import alias: `@/` points to `src/`.
 
 ## Commands
-- `npm run dev` (localhost:4321), `npm run build`, `npm run preview`, `npm run cf:usage`.
-- Node 20 (see `netlify.toml`). There is no test script yet; if one exists when you read this, run it before and after your change.
+- `npm run dev` (localhost:4321), `npm run build`, `npm run preview`, `npm test`, `npm run test:tz`, `npm run cf:usage`.
+- Node 20 (see `netlify.toml`). Run `npm run test:tz` before and after your change.
 - `npm run build` must pass before you say a task is finished.
 
 ## Conventions
@@ -35,6 +35,4 @@ Independent online radio from Barcelona. Site: https://radioelastica.com
 - Say clearly what you could not verify (for example anything that needs the live stream or a real device).
 
 ## Known loose ends
-- `src/components/home/OnAirStrip.tsx` and `src/lib/schedule.ts` (with `EMISSION` in `constants.ts`) are not imported anywhere now. Live detection comes from `/api/live-url` plus the calendar. Check again before deleting.
-- The README still mentions `PlayerBar` and `OnAirStrip`. Update it when you touch those files.
 - `formatDate` in `src/lib/mixcloud.ts` formats episode dates at build time (server zone is UTC), so a date near midnight can show a day off. Not covered by the spec.

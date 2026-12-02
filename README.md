@@ -26,7 +26,7 @@ Website for [Radio Elástica](https://radioelastica.com) — independent online 
 
 **No database.** Mixcloud acts as the CMS for all audio content. Episodes are published there with specific tags and the site fetches them via API at build time. The calendar lives in a Google Sheet published as CSV. Zero server infrastructure.
 
-**Islands Architecture.** Only two components require client-side JavaScript: the player (`PlayerBar`) and the live broadcast status (`OnAirStrip`). Everything else is static HTML, resulting in faster pages and better SEO.
+**Islands Architecture.** The only React island is the live broadcast player (`LivePlayer`). The chat, the calendar's local times and the episode player use small inline scripts. Everything else is static HTML, resulting in faster pages and better SEO.
 
 **Minimal global state.** Only the player has global state (Nanostores). This keeps the codebase predictable — any component can know what is currently playing without prop drilling.
 
@@ -74,18 +74,19 @@ CALENDAR_SHEET_URL=https://docs.google.com/spreadsheets/d/.../export?format=csv
 ```
 src/
   components/
-    player/           # PlayerBar.tsx — fixed bottom player
+    player/           # LivePlayer.tsx — live broadcast banner
     layout/           # Navbar
     home/             # Home page components
   layouts/
     Base.astro        # Base layout (navbar + player + Mixcloud iframe)
   lib/
-    constants.ts      # Programmes, tags, schedule, copy
+    constants.ts      # Programmes, tags and shared settings
     mixcloud.ts       # Mixcloud API (episode fetching)
     calendar.ts       # Calendar from Google Sheet
     widget.ts         # Mixcloud widget control (play, pause, seek)
     store.ts          # Global state (nanostores)
-    schedule.ts       # Live broadcast logic
+    calendarTime.ts   # Calendar parsing and time zones
+    liveAudio.ts      # Live stream polling and audio
     types.ts          # TypeScript types
   pages/
     index.astro       # Home
@@ -199,8 +200,8 @@ Spreadsheet format:
 
 - **Tag filtering:** The Mixcloud API ignores the `tags` parameter on the cloudcasts endpoint. Filtering is done client-side by comparing against each episode's tag array (case-insensitive).
 - **Cache:** Episodes 10 min, user profiles 1 hour, calendar 1 hour.
-- **Player:** The Mixcloud widget runs in a hidden iframe in `Base.astro`. `PlayerBar.tsx` controls the UI and communicates via the widget API.
-- **Live detection:** Detected by day and time (Wednesday 11:11–13:13) defined in `constants.ts > EMISSION`. Recalculated every 30 seconds without API calls.
+- **Episode player:** A script in `Base.astro` loads each episode into a Mixcloud widget iframe, in a bar that survives page navigation.
+- **Live detection:** `/api/live-url` asks Mixcloud's GraphQL API whether the station is live. The show name comes from the calendar.
 
 ---
 
