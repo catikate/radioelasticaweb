@@ -1,5 +1,6 @@
 # Radio Elástica
 
+[![CI](https://github.com/catikate/radioelasticaweb/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/catikate/radioelasticaweb/actions/workflows/ci.yml)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/TU-BADGE-ID/deploy-status)](https://app.netlify.com/sites/radioelastica/deploys)
 
 Website for [Radio Elástica](https://radioelastica.com) — independent online radio station from Barcelona. Live every Wednesday at 11:11.
@@ -25,7 +26,7 @@ Website for [Radio Elástica](https://radioelastica.com) — independent online 
 
 **No database.** Mixcloud acts as the CMS for all audio content. Episodes are published there with specific tags and the site fetches them via API at build time. The calendar lives in a Google Sheet published as CSV. Zero server infrastructure.
 
-**Islands Architecture.** Only two components require client-side JavaScript: the player (`PlayerBar`) and the live broadcast status (`OnAirStrip`). Everything else is static HTML, resulting in faster pages and better SEO.
+**Islands Architecture.** The only React island is the live broadcast player (`LivePlayer`). The chat, the calendar's local times and the episode player use small inline scripts. Everything else is static HTML, resulting in faster pages and better SEO.
 
 **Minimal global state.** Only the player has global state (Nanostores). This keeps the codebase predictable — any component can know what is currently playing without prop drilling.
 
@@ -43,6 +44,21 @@ npm run build          # production build
 npm run preview        # preview the build
 ```
 
+## Testing
+
+```bash
+npm test          # run the suite once, in your system time zone
+npm run test:tz   # run it again for each of five system time zones
+```
+
+The tests (Vitest, `src/lib/calendarTime.test.ts`) cover the schedule logic: converting Barcelona wall-clock times to absolute instants across daylight saving changes, parsing the calendar CSV, merging rows, picking the current show and filtering the next 48 hours. Expected values are written by hand from the [spec](docs/spec-horario-local.md) (in Spanish), never computed by the code under test.
+
+The station runs on `Europe/Madrid` time but visitors can be anywhere, and the build server runs in UTC. A bug that depends on the machine's time zone can pass on a laptop in Barcelona and fail elsewhere, so `test:tz` repeats the suite with `TZ` set to `UTC`, `America/Argentina/Buenos_Aires`, `America/New_York`, `Asia/Tokyo` and `Europe/Madrid`.
+
+Not covered by tests: the `/calendario` page script, the React player and the API route.
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `npm run test:tz` and `npm run build` on every pull request and on pushes to `main`. It only checks; Netlify handles deploys.
+
 ## Environment variables
 
 ```bash
@@ -58,18 +74,19 @@ CALENDAR_SHEET_URL=https://docs.google.com/spreadsheets/d/.../export?format=csv
 ```
 src/
   components/
-    player/           # PlayerBar.tsx — fixed bottom player
+    player/           # LivePlayer.tsx — live broadcast banner
     layout/           # Navbar
     home/             # Home page components
   layouts/
     Base.astro        # Base layout (navbar + player + Mixcloud iframe)
   lib/
-    constants.ts      # Programmes, tags, schedule, copy
+    constants.ts      # Programmes, tags and shared settings
     mixcloud.ts       # Mixcloud API (episode fetching)
     calendar.ts       # Calendar from Google Sheet
     widget.ts         # Mixcloud widget control (play, pause, seek)
     store.ts          # Global state (nanostores)
-    schedule.ts       # Live broadcast logic
+    calendarTime.ts   # Calendar parsing and time zones
+    liveAudio.ts      # Live stream polling and audio
     types.ts          # TypeScript types
   pages/
     index.astro       # Home
@@ -183,8 +200,8 @@ Spreadsheet format:
 
 - **Tag filtering:** The Mixcloud API ignores the `tags` parameter on the cloudcasts endpoint. Filtering is done client-side by comparing against each episode's tag array (case-insensitive).
 - **Cache:** Episodes 10 min, user profiles 1 hour, calendar 1 hour.
-- **Player:** The Mixcloud widget runs in a hidden iframe in `Base.astro`. `PlayerBar.tsx` controls the UI and communicates via the widget API.
-- **Live detection:** Detected by day and time (Wednesday 11:11–13:13) defined in `constants.ts > EMISSION`. Recalculated every 30 seconds without API calls.
+- **Episode player:** A script in `Base.astro` loads each episode into a Mixcloud widget iframe, in a bar that survives page navigation.
+- **Live detection:** `/api/live-url` asks Mixcloud's GraphQL API whether the station is live. The show name comes from the calendar.
 
 ---
 

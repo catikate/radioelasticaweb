@@ -93,6 +93,12 @@ export function formatTime(ms: number, timeZone?: string): string {
   }).format(ms)
 }
 
+// Duración (ms) entre dos horas de reloj "HH:MM"; si el fin no es posterior, es del día siguiente
+function wallClockMs(inicio: string, fin: string): number {
+  const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
+  return ((minutes(fin) - minutes(inicio) + 1440) % 1440 || 1440) * 60_000
+}
+
 export function parseCalendarCSV(csv: string): CalendarSlot[] {
   // Saltar la cabecera (fila 1)
   const rows = splitCSV(csv).slice(1).flatMap(cols => {
@@ -117,8 +123,15 @@ export function parseCalendarCSV(csv: string): CalendarSlot[] {
   }).sort((a, b) => a.startMs - b.startMs)
 
   const slots: CalendarSlot[] = rows.map((row, i) => {
+    // Hora que no existe (salto al horario de verano): startMs ya cae una hora más tarde
+    const inicio  = formatTime(row.startMs, STATION_TZ)
+    const skipped = inicio !== row.inicio
+
     let endMs: number
-    if (row.fin) {
+    if (row.fin && skipped) {
+      // Se conserva la duración escrita; comparar horas daría un programa de 24 h
+      endMs = row.startMs + wallClockMs(row.inicio, row.fin)
+    } else if (row.fin) {
       endMs = stationTimeToMs(row.fecha, row.fin)
       // "23:00 → 01:00" termina al día siguiente
       if (endMs <= row.startMs) {
@@ -130,7 +143,7 @@ export function parseCalendarCSV(csv: string): CalendarSlot[] {
       const next = rows.slice(i + 1).find(r => r.startMs > row.startMs)
       endMs = next && next.fecha === row.fecha ? next.startMs : row.startMs + DEFAULT_SLOT_MS
     }
-    return { ...row, endMs, fin: formatTime(endMs, STATION_TZ) }
+    return { ...row, inicio, endMs, fin: formatTime(endMs, STATION_TZ) }
   })
 
   return mergeConsecutive(slots)
@@ -158,4 +171,12 @@ function mergeConsecutive(slots: CalendarSlot[]): CalendarSlot[] {
 
 export function findCurrentShow<T extends TimedShow>(shows: T[], now = Date.now()): T | null {
   return shows.find(s => now >= s.startMs && now < s.endMs) ?? null
+}
+
+// Programas que aún no han terminado y empiezan en las próximas 48 h,
+// solo con los campos que necesita el navegador
+export function upcomingShows(slots: TimedShow[], now: number): TimedShow[] {
+  return slots
+    .filter(s => s.endMs > now && s.startMs < now + 48 * 60 * 60_000)
+    .map(({ programa, residente, startMs, endMs }) => ({ programa, residente, startMs, endMs }))
 }

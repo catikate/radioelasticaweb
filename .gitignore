@@ -17,4 +17,5 @@ actualizar-web.html
 # Archivos de Claude Code (no deben aparecer en el repo público)
 .claude/
 **/CLAUDE.md
+!/CLAUDE.md
 .mcp.json
