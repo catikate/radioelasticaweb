@@ -1,0 +1,33 @@
+name: CI
+
+# Solo comprueba. El despliegue lo hace Netlify.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # La versión de Node se lee de netlify.toml para no tenerla en dos sitios
+      - name: Leer la versión de Node de netlify.toml
+        id: node
+        run: |
+          version=$(sed -n 's/^ *NODE_VERSION *= *"\([^"]*\)".*/\1/p' netlify.toml)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run test:tz
+      - run: npm run build
