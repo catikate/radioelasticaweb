@@ -159,3 +159,11 @@ function mergeConsecutive(slots: CalendarSlot[]): CalendarSlot[] {
 export function findCurrentShow<T extends TimedShow>(shows: T[], now = Date.now()): T | null {
   return shows.find(s => now >= s.startMs && now < s.endMs) ?? null
 }
+
+// Programas que aún no han terminado y empiezan en las próximas 48 h,
+// solo con los campos que necesita el navegador
+export function upcomingShows(slots: TimedShow[], now: number): TimedShow[] {
+  return slots
+    .filter(s => s.endMs > now && s.startMs < now + 48 * 60 * 60_000)
+    .map(({ programa, residente, startMs, endMs }) => ({ programa, residente, startMs, endMs }))
+}

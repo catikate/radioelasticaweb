@@ -5,7 +5,7 @@
 // ============================================================
 
 import { describe, expect, it } from 'vitest'
-import { findCurrentShow, formatTime, parseCalendarCSV, stationTimeToMs } from './calendarTime'
+import { findCurrentShow, formatTime, parseCalendarCSV, stationTimeToMs, upcomingShows } from './calendarTime'
 
 const BUENOS_AIRES = 'America/Argentina/Buenos_Aires'
 const NUEVA_YORK   = 'America/New_York'
@@ -220,5 +220,41 @@ describe('findCurrentShow', () => {
 
   it('devuelve null con una lista vacía', () => {
     expect(findCurrentShow([], utc('2026-04-22T09:11:00Z'))).toBeNull()
+  })
+})
+
+describe('upcomingShows', () => {
+  const AHORA = '2026-04-22T09:00:00.000Z'
+  const show = (inicio: string, fin: string) => ({
+    programa: 'Programa A', residente: 'Draga', startMs: utc(inicio), endMs: utc(fin),
+  })
+
+  it.each([
+    ['que está sonando',                    '2026-04-22T08:00:00.000Z', '2026-04-22T10:00:00.000Z'],
+    ['a punto de terminar',                 '2026-04-22T08:00:00.000Z', '2026-04-22T09:00:00.001Z'],
+    ['que empieza justo antes de las 48 h', '2026-04-24T08:59:59.999Z', '2026-04-24T10:00:00.000Z'],
+  ])('incluye un programa %s', (_caso, inicio, fin) => {
+    expect(upcomingShows([show(inicio, fin)], utc(AHORA))).toEqual([show(inicio, fin)])
+  })
+
+  it.each([
+    ['que termina justo ahora',             '2026-04-22T08:00:00.000Z', '2026-04-22T09:00:00.000Z'],
+    ['ya terminado',                        '2026-04-21T08:00:00.000Z', '2026-04-21T10:00:00.000Z'],
+    ['que empieza justo dentro de 48 h',    '2026-04-24T09:00:00.000Z', '2026-04-24T10:00:00.000Z'],
+    ['que empieza después de las 48 h',     '2026-04-25T09:00:00.000Z', '2026-04-25T10:00:00.000Z'],
+  ])('descarta un programa %s', (_caso, inicio, fin) => {
+    expect(upcomingShows([show(inicio, fin)], utc(AHORA))).toEqual([])
+  })
+
+  it('conserva el orden y devuelve solo programa, residente, startMs y endMs', () => {
+    const slots = leer(
+      '2026-04-22,11:11,12:12,Programa A,Draga,tag-a,Nota',
+      '2026-04-22,13:00,14:00,Programa B,Isovel,tag-b,Otra',
+    )
+
+    expect(upcomingShows(slots, utc(AHORA))).toStrictEqual([
+      { programa: 'Programa A', residente: 'Draga',  startMs: utc('2026-04-22T09:11:00Z'), endMs: utc('2026-04-22T10:12:00Z') },
+      { programa: 'Programa B', residente: 'Isovel', startMs: utc('2026-04-22T11:00:00Z'), endMs: utc('2026-04-22T12:00:00Z') },
+    ])
   })
 })

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro'
 import { MIXCLOUD_USER } from '@/lib/constants'
 import { getCalendar } from '@/lib/calendar'
+import { upcomingShows } from '@/lib/calendarTime'
 
 export const prerender = false
 
@@ -39,9 +40,7 @@ export const GET: APIRoute = async () => {
     // elige cuál está sonando: el nombre cambia a su hora sin más llamadas a la función.
     const now   = Date.now()
     const slots = await getCalendar().catch(() => [])
-    const shows = slots
-      .filter(s => s.endMs > now && s.startMs < now + 48 * 60 * 60_000)
-      .map(({ programa, residente, startMs, endMs }) => ({ programa, residente, startMs, endMs }))
+    const shows = upcomingShows(slots, now)
 
     return Response.json({ isLive: true, proxyUrl, shows }, {
       headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=60' },
