@@ -258,3 +258,29 @@ describe('upcomingShows', () => {
     ])
   })
 })
+
+// El 28-03-2027 Madrid salta de las 02:00 a las 03:00: las 02:30 no existen
+describe('parseCalendarCSV: inicio en la hora que se salta', () => {
+  const NOCTURNO = '2027-03-28,02:30,03:30,Programa Nocturno,Draga'
+  const MANANA   = '2027-03-28,11:11,12:12,Programa A,Isovel'
+
+  it('empieza a las 03:30 y dura los 60 minutos escritos', () => {
+    const [slot] = leer(NOCTURNO)
+
+    expect(iso(slot.startMs)).toBe('2027-03-28T01:30:00.000Z')
+    expect(enZona(slot.startMs, BARCELONA)).toBe('2027-03-28 03:30')
+    expect(slot.inicio).toBe('03:30')
+    expect(iso(slot.endMs)).toBe('2027-03-28T02:30:00.000Z')
+    expect(slot.fin).toBe('04:30')
+  })
+
+  it('a las 11:30 suena el programa de las 11:11', () => {
+    const actual = findCurrentShow(leer(NOCTURNO, MANANA), utc('2027-03-28T09:30:00Z'))
+
+    expect(actual?.programa).toBe('Programa A')
+  })
+
+  it('a las 22:00 ya no suena el programa nocturno', () => {
+    expect(findCurrentShow(leer(NOCTURNO, MANANA), utc('2027-03-28T20:00:00Z'))).toBeNull()
+  })
+})
