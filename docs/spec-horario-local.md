@@ -1,6 +1,6 @@
 # Spec: programación en la hora local del visitante
 
-Estado: la funcionalidad ya está implementada (commit `cc8c6e8`, 27 nov 2026). Esta especificación fija el comportamiento esperado, que tiene pruebas automáticas en `src/lib/calendarTime.test.ts`, y lo que falta: integración continua y limpieza.
+Estado: la funcionalidad ya está implementada (commit `cc8c6e8`, 27 nov 2026). Esta especificación fija el comportamiento esperado, que tiene pruebas automáticas en `src/lib/calendarTime.test.ts`. La integración continua (`.github/workflows/ci.yml`) ejecuta las pruebas y la construcción en cada pull request.
 
 ## Problema
 La emisora trabaja en hora de Barcelona (`Europe/Madrid`). Una persona en Argentina (UTC-3, sin horario de verano) o en cualquier otro país tiene que ver cuándo suena cada programa en su propia hora, sin hacer cuentas. España y el resto del mundo cambian de horario en fechas distintas, así que una diferencia fija (+4 h, +5 h) siempre acaba mal.
@@ -67,10 +67,5 @@ Unión de filas del mismo programa y residente:
 - Selector manual de zona horaria: de momento se usa la del navegador.
 - Archivo `.ics` por programa.
 
-## Pendiente
-1. GitHub Actions: instalar, probar y construir en cada pull request.
-2. Código sin uso: `OnAirStrip.tsx`, `schedule.ts` y `EMISSION` (comprobar antes de borrar) y actualizar el README.
-
-## Decisiones abiertas (para Catalina)
-- ¿Se borra la lógica del horario fijo de los miércoles 11:11 o se mantiene como respaldo cuando el Sheet no responde?
+## Decisiones abiertas
 - ¿Quieres un selector manual de zona horaria además de la automática?
