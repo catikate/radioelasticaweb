@@ -1,5 +1,6 @@
 # Radio Elástica
 
+[![CI](https://github.com/catikate/radioelasticaweb/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/catikate/radioelasticaweb/actions/workflows/ci.yml)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/TU-BADGE-ID/deploy-status)](https://app.netlify.com/sites/radioelastica/deploys)
 
 Website for [Radio Elástica](https://radioelastica.com) — independent online radio station from Barcelona. Live every Wednesday at 11:11.
@@ -42,6 +43,21 @@ npm run dev            # local server at localhost:4321
 npm run build          # production build
 npm run preview        # preview the build
 ```
+
+## Testing
+
+```bash
+npm test          # run the suite once, in your system time zone
+npm run test:tz   # run it again for each of five system time zones
+```
+
+The tests (Vitest, `src/lib/calendarTime.test.ts`) cover the schedule logic: converting Barcelona wall-clock times to absolute instants across daylight saving changes, parsing the calendar CSV, merging rows, picking the current show and filtering the next 48 hours. Expected values are written by hand from the [spec](docs/spec-horario-local.md) (in Spanish), never computed by the code under test.
+
+The station runs on `Europe/Madrid` time but visitors can be anywhere, and the build server runs in UTC. A bug that depends on the machine's time zone can pass on a laptop in Barcelona and fail elsewhere, so `test:tz` repeats the suite with `TZ` set to `UTC`, `America/Argentina/Buenos_Aires`, `America/New_York`, `Asia/Tokyo` and `Europe/Madrid`.
+
+Not covered by tests: the `/calendario` page script, the React player and the API route.
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `npm run test:tz` and `npm run build` on every pull request and on pushes to `main`. It only checks; Netlify handles deploys.
 
 ## Environment variables
 
