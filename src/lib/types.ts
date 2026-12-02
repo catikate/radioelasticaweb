@@ -71,15 +71,6 @@ export type PlayerStatus =
   | 'error'      // error
 
 // ------------------------------------------------------------
-// Emisión en vivo
-// ------------------------------------------------------------
-
-export type EmisionState =
-  | 'live'       // miércoles 11:11–13:13
-  | 'soon'       // miércoles antes de las 11:11
-  | 'offline'    // resto de la semana
-
-// ------------------------------------------------------------
 // Contenido de la web
 // ------------------------------------------------------------
 

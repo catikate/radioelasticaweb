@@ -85,17 +85,6 @@ export async function getCloudcasts(
 }
 
 /**
- * El episodio más reciente de la radio.
- * Se usa en el reproductor cuando está en estado offline.
- */
-export async function getLatestCloudcast(
-  username = MIXCLOUD_USER
-): Promise<Cloudcast | null> {
-  const items = await getCloudcasts(username, { limit: 1, order: 'latest' })
-  return items[0] ?? null
-}
-
-/**
  * Detalle de un episodio concreto por su slug.
  */
 export async function getCloudcast(

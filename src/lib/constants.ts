@@ -17,42 +17,6 @@ export const CACHE = {
 } as const
 
 // ------------------------------------------------------------
-// Horario de emisión
-// ------------------------------------------------------------
-
-export const EMISSION = {
-  DAY:        3,
-  START_H:    11,
-  START_M:    11,
-  END_H:      13,
-  END_M:      13,
-  START_MINS: 11 * 60 + 11,
-  END_MINS:   13 * 60 + 13,
-} as const
-
-// ------------------------------------------------------------
-// Textos del reproductor por estado
-// ------------------------------------------------------------
-
-export const PLAYER_COPY = {
-  live: {
-    badge:    'EN VIVO',
-    title:    'Radio Elástica',
-    subtitle: 'Emitiendo ahora',
-  },
-  soon: {
-    badge:    'HOY 11:11',
-    title:    'Próxima emisión',
-    subtitle: (countdown: string) => `En ${countdown}`,
-  },
-  offline: {
-    badge:    'OFFLINE',
-    title:    'Sin emisión ahora',
-    subtitle: (date: string) => `Vuelve el ${date}`,
-  },
-} as const
-
-// ------------------------------------------------------------
 // Tags de Mixcloud — NOMENCLATURA OFICIAL DEFINITIVA
 //
 // CRÍTICO: no cambiar una vez que empecéis a subir episodios.
