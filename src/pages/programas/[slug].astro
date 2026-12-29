@@ -45,7 +45,7 @@ const episodios = await getCloudcasts(undefined, { tags: mainTag, limit: 50, ord
           eager
         />
       )}
-      {!descImg && (
+      {!descImg && programa.descripcion && (
         <p class="text-white/50 text-2xl leading-relaxed max-w-xl mx-auto text-center" style="font-style: normal;">
           {programa.descripcion}
         </p>
