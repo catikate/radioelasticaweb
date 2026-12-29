@@ -29,6 +29,10 @@ show. Ponelo en todos los episodios, sea el programa que sea:
 | Siento Esto | `programa-siento-esto` |
 | Tante Buone Cose | `programa-tante-buone-cose` |
 | Sintonia Variable | `programa-sintonia-variable` |
+| La Panarquia | `programa-la-panarquia` |
+| Archivo Emocional | `programa-archivo-emocional` |
+| Community Research | `programa-community-research` |
+| Extrano Radar | `programa-extrano-radar` |
 | Fantasias Graficas | `programa-fantasias-graficas` |
 | Una Manana Elastica | `programa-manana-elastica` |
 | Un Lugar Llamado | `programa-un-lugar-llamado` |
@@ -49,6 +53,10 @@ Identifica a la PERSONA. Hace que el episodio aparezca en tu pagina de residente
 | Valen Miau | `residente-valen-miau` |
 | Petra y Ashasha | `residente-petra-y-ashasha` |
 | Franco D' | `residente-franco-d` |
+| Rai | `residente-rai` |
+| Mariel Mariel y Cecile Mar | `residente-mariel-mariel-y-cecile-mar` |
+| SP.ICE y Aleta Aydarti | `residente-spice-y-aleta-aydarti` |
+| Mica Agosteguis | `residente-mica-agosteguis` |
 
 Los shows rotativos (Fantasias Graficas, Una Manana Elastica, Un Lugar Llamado)
 los conduce gente distinta cada vez: van con el tag del programa y, si quien
