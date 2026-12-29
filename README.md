@@ -193,6 +193,22 @@ Programme tags (one per show, always required):
 | Una Mañana Elástica | `programa-manana-elastica` |
 | Un Lugar Llamado… | `programa-un-lugar-llamado` |
 
+#### Tags to type on each episode of the new shows
+
+Copy these into the Mixcloud "Tags" field (one per tag, Enter after each). Add genre tags on top if you want, but never remove these three:
+
+| Show | Tags to add |
+|---|---|
+| La Panarquia | `programa-la-panarquia` `residente-rai` `temporada-1` |
+| Archivo Emocional | `programa-archivo-emocional` `residente-mariel-mariel-y-cecile-mar` `temporada-1` |
+| Community Research | `programa-community-research` `residente-spice-y-aleta-aydarti` `temporada-1` |
+| Extraño Radar | `programa-extrano-radar` `residente-mica-agosteguis` `temporada-1` |
+
+- Episodes that were already uploaded before these shows existed must be edited on Mixcloud and given these tags, otherwise they will not appear on the show page.
+- Show and resident pages are prerendered (`output: 'hybrid'` and no `prerender = false` on them), so a newly tagged episode appears only after the next deploy. This repo has no scheduled rebuild; a Netlify build hook configured in the Netlify dashboard would not show up here.
+- Tags are permanent once episodes are tagged: changing one later means re-tagging every episode on Mixcloud.
+- The slug in `residente-{slug}` must match `toSlug(residente)` from `src/lib/constants.ts` (e.g. `SP.ICE y Aleta Aydárti` → `spice-y-aleta-aydarti`).
+
 ### Updating the calendar
 
 The calendar is powered by a Google Sheet published as CSV, configured via `CALENDAR_SHEET_URL`.
