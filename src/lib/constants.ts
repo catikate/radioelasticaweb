@@ -254,7 +254,7 @@ export const PROGRAMAS = [
     residente:   'Mariel Mariel y Cecile Mar',
     tipo:        'residente' as const,
     tags:        [TAGS_RESIDENTES.marielYCecile, TAGS_PROGRAMAS.archivoEmocional, TAG_TEMPORADA],
-    descripcion: '',   // pendiente: aún no hay descripción (ni banner en desc/)
+    descripcion: 'Guardamos una colección de recuerdos, experiencias, referencias, canciones, imágenes y momentos que construyen nuestra identidad. Convocamos la voz como documento, recuerdo y huella, procurando entrar en el universo personal y descubrir de dónde venimos.',
     temporada:   1,
   },
   {
