@@ -53,6 +53,10 @@ export const TAGS_RESIDENTES = {
   valenMiau:      'residente-valen-miau',
   petraAshasha:   'residente-petra-y-ashasha',
   francoD:        'residente-franco-d',
+  rai:            'residente-rai',
+  marielYCecile:  'residente-mariel-mariel-y-cecile-mar',
+  spiceYAleta:    'residente-spice-y-aleta-aydarti',
+  micaAgosteguis: 'residente-mica-agosteguis',
 } as const
 
 // Programas — identifican cada SHOW (uno por show, SIEMPRE).
@@ -68,6 +72,10 @@ export const TAGS_PROGRAMAS = {
   sientoEsto:               'programa-siento-esto',
   tanteBuoneCose:           'programa-tante-buone-cose',
   sintoniaVariable:         'programa-sintonia-variable',
+  laPanarquia:              'programa-la-panarquia',
+  archivoEmocional:         'programa-archivo-emocional',
+  communityResearch:        'programa-community-research',
+  extranoRadar:             'programa-extrano-radar',
   // Shows de formato rotativo (el conductor cambia cada episodio)
   fantasiasGraficas:        'programa-fantasias-graficas',
   unaMananaElastica:        'programa-manana-elastica',
@@ -227,6 +235,46 @@ export const PROGRAMAS = [
     tipo:        'residente' as const,
     tags:        [TAGS_RESIDENTES.francoD, TAGS_PROGRAMAS.sintoniaVariable, TAG_TEMPORADA],
     descripcion: "Desde Buenos Aires (Argentina) Lacura crew lleva su imaginario a la radio. Sintonía Variable es un programa para construir y compartir mundos sonoros. Comandado por Franco D' con invitados especiales en un espacio abierto de emisiones eclécticas, afectivas y experimentales. Un viaje a través de los sonidos que más atesoramos ahí donde podemos perdernos y encontrarnos.",
+    temporada:   1,
+  },
+  {
+    slug:        'la-panarquia',
+    titulo:      'La Panarquia w/ Rai',
+    programa:    'La Panarquia',
+    residente:   'Rai',
+    tipo:        'residente' as const,
+    tags:        [TAGS_RESIDENTES.rai, TAGS_PROGRAMAS.laPanarquia, TAG_TEMPORADA],
+    descripcion: 'Somos sistemas complejos y adaptativos. Lo grande condiciona e inspira a lo pequeño, y lo pequeño alimenta y desborda a lo grande. Los sistemas brotan, se estabilizan, colapsan y se reorganizan. Así es la panarquia. En esta trinchera radial hacemos catarsis sobre estas dinámicas de nuestro hábitat y nuestro habitar desde la ecología, la política, las artes, los pulsos de resiliencia, la destrucción creativa y las redes colectivas. No venimos a ordenar el caos: sino a observarlo y navegar en sus corrientes.',
+    temporada:   1,
+  },
+  {
+    slug:        'archivo-emocional',
+    titulo:      'Archivo Emocional w/ Mariel Mariel y Cecile Mar',
+    programa:    'Archivo Emocional',
+    residente:   'Mariel Mariel y Cecile Mar',
+    tipo:        'residente' as const,
+    tags:        [TAGS_RESIDENTES.marielYCecile, TAGS_PROGRAMAS.archivoEmocional, TAG_TEMPORADA],
+    descripcion: '',   // pendiente: aún no hay descripción (ni banner en desc/)
+    temporada:   1,
+  },
+  {
+    slug:        'community-research',
+    titulo:      'Community Research w/ SP.ICE y Aleta Aydárti',
+    programa:    'Community Research',
+    residente:   'SP.ICE y Aleta Aydárti',
+    tipo:        'residente' as const,
+    tags:        [TAGS_RESIDENTES.spiceYAleta, TAGS_PROGRAMAS.communityResearch, TAG_TEMPORADA],
+    descripcion: 'ZNAK Community on community, culture and everything in between. There’s no particular format, just pure improvisation: conversations, interviews, performances, essays, gossip - everything that connects us and moves us.',
+    temporada:   1,
+  },
+  {
+    slug:        'extrano-radar',
+    titulo:      'Extraño Radar w/ Mica Agosteguis',
+    programa:    'Extraño Radar',
+    residente:   'Mica Agosteguis',
+    tipo:        'residente' as const,
+    tags:        [TAGS_RESIDENTES.micaAgosteguis, TAGS_PROGRAMAS.extranoRadar, TAG_TEMPORADA],
+    descripcion: '“Extraño Radar” es un programa de música ecléctica construido con esas dos capas de escucha: por un lado, la música que fui recopilando en años de trabajo como dj y musicalizadora y que encontró o no lugar en algún local comercial; por otro, las canciones que me fueron recomendando —o simplemente dejando, sin querer— las personas con las que compartí algún momento. No hay un género que lo defina: lo que atraviesa cada episodio es el criterio de curaduría y el hilo personal detrás de cada tema. El nombre es una derivación incorrecta del hit de los Dj Pareja, “Perfecto Radar”, de quien tengo gran influencia, así como de toda la escena electrónica queer de Buenos Aires, sus fiestas y su manera de entender la música, donde caben todas las formas de ser. Me gusta la palabra “extraño” como aquello que se desvía, que queda en las frecuencias que nadie busca, que tiene fallas e interferencias y está en una búsqueda no muy precisa o definida, en la que encuentra cosas que de otra forma no aparecerían. La palabra extraño hace referencia a lo que se corre del centro, lo que no encaja en un género, en una playlist o algoritmo. Hacer de lo extraño un lugar o búsqueda propia.',
     temporada:   1,
   },
 ] as const

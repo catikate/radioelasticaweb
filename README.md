@@ -118,6 +118,10 @@ docs/
 | Tante Buone Cose | Petra y Ashasha | resident |
 | Un Lugar Llamado… | Various | rotating |
 | Sintonía Variable | Franco D' | resident |
+| La Panarquia | Rai | resident |
+| Archivo Emocional | Mariel Mariel y Cecile Mar | resident |
+| Community Research | SP.ICE y Aleta Aydárti | resident |
+| Extraño Radar | Mica Agosteguis | resident |
 
 ### Adding or editing a programme
 
@@ -163,6 +167,10 @@ Resident tags:
 | Valen Miau | `residente-valen-miau` |
 | Petra y Ashasha | `residente-petra-y-ashasha` |
 | Franco D' | `residente-franco-d` |
+| Rai | `residente-rai` |
+| Mariel Mariel y Cecile Mar | `residente-mariel-mariel-y-cecile-mar` |
+| SP.ICE y Aleta Aydárti | `residente-spice-y-aleta-aydarti` |
+| Mica Agosteguis | `residente-mica-agosteguis` |
 
 Programme tags (one per show, always required):
 
@@ -177,6 +185,10 @@ Programme tags (one per show, always required):
 | Siento Esto | `programa-siento-esto` |
 | Tante Buone Cose | `programa-tante-buone-cose` |
 | Sintonía Variable | `programa-sintonia-variable` |
+| La Panarquia | `programa-la-panarquia` |
+| Archivo Emocional | `programa-archivo-emocional` |
+| Community Research | `programa-community-research` |
+| Extraño Radar | `programa-extrano-radar` |
 | Fantasías Gráficas | `programa-fantasias-graficas` |
 | Una Mañana Elástica | `programa-manana-elastica` |
 | Un Lugar Llamado… | `programa-un-lugar-llamado` |

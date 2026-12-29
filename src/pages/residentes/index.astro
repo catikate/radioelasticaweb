@@ -9,6 +9,8 @@ const residenteMap = new Map<string, { slug: string; residente: string; programa
 
 for (const p of PROGRAMAS) {
   if (p.residente === 'Varios') continue
+  // Sin foto todavía → no mostrar la tarjeta (aparece sola al añadir src/assets/residentes/{slug}.png)
+  if (!fotoResidente(toSlug(p.residente))) continue
   const existing = residenteMap.get(p.residente)
   if (existing) {
     existing.programas.push(p.programa)
